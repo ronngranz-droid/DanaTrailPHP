@@ -836,6 +836,9 @@ $res_rentals = mysqli_query($conn, $query_rentals);
                                     $fine_status = $r['fine_status'] ?: ($late_days > 0 ? 'Belum Dibayar' : 'Tanpa Denda');
                                     $is_returned = (!empty($r['actual_return_date']) && $r['actual_return_date'] != '0000-00-00');
                                     $is_past_due = (strtotime($r['return_date']) < strtotime(date('Y-m-d')));
+                                    $comp_date = $is_returned ? $r['actual_return_date'] : date('Y-m-d');
+                                    $raw_calendar_late = (int)ceil((strtotime($comp_date) - strtotime($r['return_date'])) / 86400);
+                                    $in_grace_period = ($is_past_due && !$is_returned && $fine_grace_period > 0 && $raw_calendar_late <= $fine_grace_period);
                                 ?>
                                     <tr>
                                         <td>
@@ -855,6 +858,9 @@ $res_rentals = mysqli_query($conn, $query_rentals);
                                             <?php if ($is_returned): ?>
                                                 <div><?php echo date('d M Y', strtotime($r['actual_return_date'])); ?></div>
                                                 <div style="font-size: 11px; color: #166e4a; font-weight: 600;">Sudah Kembali</div>
+                                            <?php elseif ($in_grace_period): ?>
+                                                <span style="color: #d97706; font-weight: 700; font-size: 12px;">Masa Toleransi</span>
+                                                <div style="font-size: 10.5px; color: #b45309;">Bebas denda (Toleransi <?php echo $fine_grace_period; ?> hr)</div>
                                             <?php elseif ($is_past_due): ?>
                                                 <span style="color: #dc2626; font-weight: 700; font-size: 12px;">Lewat Batas Kembali</span>
                                                 <div style="font-size: 10.5px; color: #b91c1c;">Belum dikembalikan</div>
@@ -866,10 +872,6 @@ $res_rentals = mysqli_query($conn, $query_rentals);
                                         <td>
                                             <?php if ($late_days > 0): ?>
                                                 <strong style="color: #dc2626; font-size: 14px;"><?php echo $late_days; ?> Hari</strong>
-                                                <?php 
-                                                $comp_date = (!empty($r['actual_return_date']) && $r['actual_return_date'] != '0000-00-00') ? $r['actual_return_date'] : date('Y-m-d');
-                                                $raw_calendar_late = (int)ceil((strtotime($comp_date) - strtotime($r['return_date'])) / 86400);
-                                                ?>
                                                 <?php if ($fine_grace_period > 0 && $raw_calendar_late > $late_days): ?>
                                                     <div style="font-size: 10px; color: var(--text-muted);">(Telat <?php echo $raw_calendar_late; ?> hr - toleransi <?php echo $fine_grace_period; ?> hr)</div>
                                                 <?php elseif (!$is_returned): ?>
@@ -877,6 +879,9 @@ $res_rentals = mysqli_query($conn, $query_rentals);
                                                 <?php endif; ?>
                                             <?php elseif ($is_returned): ?>
                                                 <span style="color: #166e4a; font-weight: 600;">Tepat Waktu</span>
+                                            <?php elseif ($in_grace_period): ?>
+                                                <span style="color: #d97706; font-weight: 700; font-size: 13px;">0 Hari Denda</span>
+                                                <div style="font-size: 10px; color: #b45309;">(Toleransi <?php echo $fine_grace_period; ?> hari aktif)</div>
                                             <?php else: ?>
                                                 <span style="color: #166e4a; font-weight: 600;">0 Hari</span>
                                                 <div style="font-size: 10.5px; color: var(--text-muted);">Belum Terlambat</div>
@@ -888,6 +893,9 @@ $res_rentals = mysqli_query($conn, $query_rentals);
                                                 <div style="font-size: 11px; color: var(--text-muted);">
                                                     <?php echo ($calc['fine_method'] === 'percentage_daily') ? $calc['fine_rate'] . '%/hari' : format_rupiah($calc['fine_rate']) . '/hari'; ?>
                                                 </div>
+                                            <?php elseif ($in_grace_period): ?>
+                                                <strong style="color: #d97706; font-size: 13px;">Rp 0</strong>
+                                                <div style="font-size: 10px; color: #b45309;">(Kompensasi toleransi)</div>
                                             <?php else: ?>
                                                 <span style="color: var(--text-muted);">-</span>
                                             <?php endif; ?>
@@ -897,6 +905,8 @@ $res_rentals = mysqli_query($conn, $query_rentals);
                                                 $rs = $r['status'];
                                                 if ($rs === 'Selesai' || $r['return_status'] === 'Selesai' || $r['return_status'] === 'Dikembalikan' || $is_returned) {
                                                     echo '<span class="badge-pill badge-success">Dikembalikan</span>';
+                                                } elseif ($in_grace_period) {
+                                                    echo '<span class="badge-pill" style="background: #fef3c7; color: #92400e; border: 1px solid #fde68a;">Masa Toleransi</span>';
                                                 } elseif ($rs === 'Disewa' && $is_past_due) {
                                                     echo '<span class="badge-pill badge-danger">Belum Kembali</span>';
                                                 } elseif ($rs === 'Disewa') {
@@ -917,6 +927,8 @@ $res_rentals = mysqli_query($conn, $query_rentals);
                                                     echo '<span class="badge-pill badge-neutral">Dibebaskan Admin</span>';
                                                 } elseif ($fine_status === 'Belum Dibayar') {
                                                     echo '<span class="badge-pill badge-danger">Belum Dibayar</span>';
+                                                } elseif ($in_grace_period) {
+                                                    echo '<span class="badge-pill" style="background: #fef3c7; color: #92400e; border: 1px solid #fde68a;">Bebas Denda</span>';
                                                 } else {
                                                     echo '<span class="badge-pill badge-neutral">Tanpa Denda</span>';
                                                 }
