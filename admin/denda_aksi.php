@@ -16,6 +16,23 @@ $action = $_POST['action'] ?? $_GET['action'] ?? '';
 $admin_id = (int)($_SESSION['user_id'] ?? $_SESSION['id'] ?? 0);
 $admin_name = $_SESSION['nama'] ?? 'Admin';
 
+// Quick Action: 1-Click Tandai Denda Lunas / Bebas
+if (isset($_GET['quick_lunas']) && isset($_GET['rental_id'])) {
+    $action = 'update_fine_status';
+    $_POST['rental_id'] = (int)$_GET['rental_id'];
+    $_POST['status_denda'] = 'Sudah Dibayar';
+    $_POST['payment_method'] = 'Tunai di Basecamp';
+    $_POST['notes'] = 'Pelunasan denda kilat di kasir Basecamp';
+}
+
+if (isset($_GET['quick_free']) && isset($_GET['rental_id'])) {
+    $action = 'update_fine_status';
+    $_POST['rental_id'] = (int)$_GET['rental_id'];
+    $_POST['status_denda'] = 'Dibebaskan Admin';
+    $_POST['payment_method'] = 'Kompensasi / Toleransi';
+    $_POST['notes'] = 'Denda dibebaskan oleh Admin';
+}
+
 if ($action === 'save_settings') {
     $fine_enabled = isset($_POST['fine_enabled']) && $_POST['fine_enabled'] == '1' ? '1' : '0';
     $fine_method = in_array($_POST['fine_method'] ?? '', ['fixed_daily', 'percentage_daily']) ? $_POST['fine_method'] : 'fixed_daily';

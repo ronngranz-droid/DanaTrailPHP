@@ -269,8 +269,8 @@ if (isset($_POST['upload_bukti_bayar'])) {
     }
 }
 
-// 2b. PROSES BATALKAN / HAPUS BUKTI TRANSFER UNTUK TETAP BAYAR DI KASIR
-if (isset($_POST['batal_bukti_bayar']) || isset($_GET['batal_bukti_bayar'])) {
+// 2b. PROSES BATALKAN / HAPUS BUKTI TRANSFER ATAU GANTI METODE KE BAYAR DI KASIR BASECAMP
+if (isset($_POST['batal_bukti_bayar']) || isset($_GET['batal_bukti_bayar']) || isset($_POST['ubah_ke_basecamp'])) {
     $rental_id = (int)($_POST['rental_id'] ?? $_GET['batal_bukti_bayar'] ?? 0);
 
     $cek = mysqli_query($conn, "SELECT id, payment_proof FROM rentals WHERE id='$rental_id' AND user_id='$user_id'");
@@ -286,7 +286,7 @@ if (isset($_POST['batal_bukti_bayar']) || isset($_GET['batal_bukti_bayar'])) {
                     payment_status = 'Belum Bayar' 
                   WHERE id='$rental_id'");
 
-        header("location:bayar.php?id=" . $rental_id . "&sukses=" . urlencode("Lampiran bukti transfer berhasil dibatalkan. Metode aktif: Bayar di Kasir Basecamp."));
+        header("location:bayar.php?id=" . $rental_id . "&sukses=" . urlencode("Metode pembayaran aktif: Bayar di Kasir Basecamp DANATRAIL Sidoarjo."));
         exit;
     } else {
         header("location:riwayat.php?pesan=" . urlencode("Data pesanan tidak ditemukan atau akses ditolak!"));

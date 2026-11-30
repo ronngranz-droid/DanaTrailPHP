@@ -737,19 +737,29 @@ $res_rentals = mysqli_query($conn, $query_rentals);
                         </div>
                         <div class="form-group">
                             <label class="form-label" id="fineRateLabel"><?php echo ($fine_method === 'percentage_daily') ? 'Persentase Denda (%/hari)' : 'Nominal Denda (Rp/hari)'; ?></label>
-                            <input type="number" step="any" min="0" name="fine_rate" class="form-input" value="<?php echo $fine_rate; ?>" required>
+                            <input type="number" step="any" min="0" name="fine_rate" id="fineRateInput" class="form-input" value="<?php echo $fine_rate; ?>" required oninput="updateFineSimulation()">
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Grace Period (Toleransi Hari)</label>
-                            <input type="number" min="0" name="fine_grace_period" class="form-input" value="<?php echo $fine_grace_period; ?>" required>
+                            <label class="form-label">Toleransi Keterlambatan (Hari)</label>
+                            <input type="number" min="0" name="fine_grace_period" id="fineGracePeriodInput" class="form-input" value="<?php echo $fine_grace_period; ?>" required oninput="updateFineSimulation()">
+                            <small style="font-size: 10px; color: var(--text-muted); display: block; margin-top: 2px;">Bebas denda dalam masa ini</small>
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Maksimal Denda (Rp)</label>
-                            <input type="number" min="0" name="fine_max_amount" class="form-input" value="<?php echo $fine_max_amount; ?>">
+                            <label class="form-label">Batas Maksimal Denda (Rp)</label>
+                            <input type="number" min="0" name="fine_max_amount" id="fineMaxAmountInput" class="form-input" value="<?php echo $fine_max_amount; ?>" oninput="updateFineSimulation()">
+                            <small style="font-size: 10px; color: var(--text-muted); display: block; margin-top: 2px;">Isi 0 jika tanpa batas maksimal</small>
                         </div>
                         <div>
                             <button type="submit" class="btn-save-settings">Simpan Pengaturan</button>
                         </div>
+                    </div>
+
+                    <div style="margin-top: 14px; padding: 10px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radius-md); font-size: 12px; color: var(--text-body); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                        <div>
+                            <span style="font-weight: 700; color: var(--forest-950);">💡 Simulasi Aturan Aktif:</span>
+                            <span id="simulationText">Jika telat 3 hari dengan toleransi <?php echo $fine_grace_period; ?> hari &rarr; Didenda <?php echo max(0, 3 - $fine_grace_period); ?> hari &times; <?php echo ($fine_method === 'percentage_daily') ? $fine_rate . '%' : format_rupiah($fine_rate); ?> = <strong><?php echo ($fine_method === 'percentage_daily') ? ($fine_rate * max(0, 3 - $fine_grace_period)) . '% dari sewa' : format_rupiah(max(0, 3 - $fine_grace_period) * $fine_rate); ?></strong><?php echo ($fine_max_amount > 0) ? ' (Maks: ' . format_rupiah($fine_max_amount) . ')' : ' (Tanpa batas)'; ?>.</span>
+                        </div>
+                        <span style="font-size: 11px; color: #166e4a; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 2px 7px; border-radius: 4px; font-weight: 700;">Hitung Otomatis</span>
                     </div>
                 </form>
             </div>
@@ -856,8 +866,14 @@ $res_rentals = mysqli_query($conn, $query_rentals);
                                         <td>
                                             <?php if ($late_days > 0): ?>
                                                 <strong style="color: #dc2626; font-size: 14px;"><?php echo $late_days; ?> Hari</strong>
-                                                <?php if (!$is_returned): ?>
-                                                    <div style="font-size: 10.5px; color: var(--text-muted);">Masih bertambah</div>
+                                                <?php 
+                                                $comp_date = (!empty($r['actual_return_date']) && $r['actual_return_date'] != '0000-00-00') ? $r['actual_return_date'] : date('Y-m-d');
+                                                $raw_calendar_late = (int)ceil((strtotime($comp_date) - strtotime($r['return_date'])) / 86400);
+                                                ?>
+                                                <?php if ($fine_grace_period > 0 && $raw_calendar_late > $late_days): ?>
+                                                    <div style="font-size: 10px; color: var(--text-muted);">(Telat <?php echo $raw_calendar_late; ?> hr - toleransi <?php echo $fine_grace_period; ?> hr)</div>
+                                                <?php elseif (!$is_returned): ?>
+                                                    <div style="font-size: 10px; color: #dc2626;">Masih bertambah</div>
                                                 <?php endif; ?>
                                             <?php elseif ($is_returned): ?>
                                                 <span style="color: #166e4a; font-weight: 600;">Tepat Waktu</span>
@@ -878,11 +894,11 @@ $res_rentals = mysqli_query($conn, $query_rentals);
                                         </td>
                                         <td>
                                             <?php 
-                                                $rs = $r['return_status'] ?: $r['status'];
-                                                if ($rs === 'Terlambat') {
-                                                    echo '<span class="badge-pill badge-danger">Terlambat</span>';
-                                                } elseif ($rs === 'Selesai' || $rs === 'Dikembalikan') {
+                                                $rs = $r['status'];
+                                                if ($rs === 'Selesai' || $r['return_status'] === 'Selesai' || $r['return_status'] === 'Dikembalikan' || $is_returned) {
                                                     echo '<span class="badge-pill badge-success">Dikembalikan</span>';
+                                                } elseif ($rs === 'Disewa' && $is_past_due) {
+                                                    echo '<span class="badge-pill badge-danger">Belum Kembali</span>';
                                                 } elseif ($rs === 'Disewa') {
                                                     echo '<span class="badge-pill badge-warning">Sedang Disewa</span>';
                                                 } else {
@@ -908,12 +924,19 @@ $res_rentals = mysqli_query($conn, $query_rentals);
                                         </td>
                                         <td style="text-align: right;">
                                             <?php if ($late_days > 0 || $fine_amount > 0): ?>
-                                                <button type="button" class="btn-fine-action" onclick='openFineModal(<?php echo $r['id']; ?>, "<?php echo addslashes($r['penyewa_nama'] ?? 'User'); ?>", <?php echo $fine_amount; ?>, "<?php echo $fine_status; ?>", "<?php echo addslashes($r['fine_payment_method'] ?? 'Tunai di Basecamp'); ?>", "<?php echo addslashes($r['fine_notes'] ?? ''); ?>")'>
-                                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                                    </svg>
-                                                    <span>Ubah Status</span>
-                                                </button>
+                                                <div style="display: flex; gap: 4px; justify-content: flex-end; align-items: center; flex-wrap: wrap;">
+                                                    <?php if ($fine_status === 'Belum Dibayar'): ?>
+                                                        <a href="denda_aksi.php?quick_lunas=1&rental_id=<?php echo $r['id']; ?>" class="btn-fine-action" style="background: #059669; color: #fff; border-color: #059669; font-size: 11px; padding: 4px 7px; text-decoration: none;" onclick="return confirm('Tandai denda <?php echo format_rupiah($fine_amount); ?> ini Lunas (Diterima di Kasir)?');" title="Tandai Denda Lunas">
+                                                            ✓ Lunas
+                                                        </a>
+                                                        <a href="denda_aksi.php?quick_free=1&rental_id=<?php echo $r['id']; ?>" class="btn-fine-action" style="background: #f1f5f9; color: #475569; border-color: #cbd5e1; font-size: 11px; padding: 4px 7px; text-decoration: none;" onclick="return confirm('Bebaskan denda pelanggan ini (Kompensasi/Toleransi)?');" title="Bebaskan Denda">
+                                                            Bebas
+                                                        </a>
+                                                    <?php endif; ?>
+                                                    <button type="button" class="btn-fine-action" style="font-size: 11px; padding: 4px 7px;" onclick='openFineModal(<?php echo $r['id']; ?>, "<?php echo addslashes($r['penyewa_nama'] ?? 'User'); ?>", <?php echo $fine_amount; ?>, "<?php echo $fine_status; ?>", "<?php echo addslashes($r['fine_payment_method'] ?? 'Tunai di Basecamp'); ?>", "<?php echo addslashes($r['fine_notes'] ?? ''); ?>")' title="Ubah Detail Denda">
+                                                        Ubah
+                                                    </button>
+                                                </div>
                                             <?php else: ?>
                                                 <span style="font-size: 11.5px; color: var(--text-muted);">-</span>
                                             <?php endif; ?>
@@ -992,6 +1015,37 @@ $res_rentals = mysqli_query($conn, $query_rentals);
             } else {
                 label.innerText = 'Nominal Denda (Rp/hari)';
             }
+            updateFineSimulation();
+        }
+
+        function updateFineSimulation() {
+            const methodSelect = document.getElementById('fineMethodSelect');
+            const rateInput = document.getElementById('fineRateInput');
+            const graceInput = document.getElementById('fineGracePeriodInput');
+            const maxInput = document.getElementById('fineMaxAmountInput');
+            const simEl = document.getElementById('simulationText');
+            if (!methodSelect || !rateInput || !graceInput || !maxInput || !simEl) return;
+
+            const method = methodSelect.value;
+            const rate = parseFloat(rateInput.value) || 0;
+            const grace = parseInt(graceInput.value) || 0;
+            const maxFine = parseFloat(maxInput.value) || 0;
+
+            const chargedDays = Math.max(0, 3 - grace);
+            let resultText = '';
+            if (method === 'percentage_daily') {
+                const totalPct = chargedDays * rate;
+                resultText = totalPct + '% dari harga sewa';
+            } else {
+                let totalNominal = chargedDays * rate;
+                if (maxFine > 0 && totalNominal > maxFine) totalNominal = maxFine;
+                resultText = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(totalNominal);
+            }
+
+            const maxNote = (maxFine > 0) ? ' (Maks: ' + new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(maxFine) + ')' : ' (Tanpa batas)';
+            const rateDisplay = (method === 'percentage_daily') ? (rate + '%/hari') : new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(rate);
+
+            simEl.innerHTML = 'Jika telat 3 hari dengan toleransi ' + grace + ' hari &rarr; Didenda ' + chargedDays + ' hari &times; ' + rateDisplay + ' = <strong>' + resultText + '</strong>' + maxNote + '.';
         }
 
         function openFineModal(rentalId, penyewa, fineAmount, status, method, notes) {

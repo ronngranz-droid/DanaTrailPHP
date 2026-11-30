@@ -1242,7 +1242,7 @@ $count_done    = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) AS c FR
                                         <div class="schedule-date-box">
                                             <div style="font-size: 11px; color: var(--text-muted);">Sewa: <b style="color: var(--text-main);"><?php echo date('d M Y', strtotime($r['rental_date'])); ?></b></div>
                                             <div style="font-size: 11px; color: var(--text-muted);">Batas: <b style="color: var(--forest-950);"><?php echo date('d M Y', strtotime($r['return_date'])); ?></b></div>
-                                            <?php if (!empty($r['actual_return_date'])): ?>
+                                            <?php if (!empty($r['actual_return_date']) && $r['actual_return_date'] !== '0000-00-00'): ?>
                                                 <div style="font-size: 10.5px; color: #166e4a; font-weight: 700; margin-top: 2px;">
                                                     Kembali: <?php echo date('d M Y', strtotime($r['actual_return_date'])); ?>
                                                 </div>
@@ -1251,32 +1251,15 @@ $count_done    = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) AS c FR
 
                                         <?php 
                                         // Hitung denda & keterlambatan real-time
-                                        $fine_calc = calculate_rental_fine(
-                                            $r['rent_date'] ?? $r['rental_date'],
-                                            $r['return_date'],
-                                            $r['actual_return_date'],
-                                            (float)$r['total_price'],
-                                            $r['return_status']
-                                        );
+                                        $fine_calc = calculate_rental_fine($r);
                                         $late_days = ($r['recorded_late_days'] !== null) ? (int)$r['recorded_late_days'] : $fine_calc['late_days'];
                                         $fine_amt  = ($r['recorded_fine_amount'] !== null) ? (float)$r['recorded_fine_amount'] : $fine_calc['fine_amount'];
                                         $fine_stat = $r['recorded_fine_status'] ?: ($late_days > 0 ? 'Belum Dibayar' : 'Bebas Denda');
                                         
-                                        if ($late_days > 0 || $fine_amt > 0): 
+                                        if ($late_days > 0): 
                                         ?>
-                                            <div style="margin-top: 5px; padding: 4px 6px; border-radius: 5px; background: #fef2f2; border: 1px solid #fecaca; font-size: 10.5px;">
-                                                <div style="color: #b91c1c; font-weight: 700;">Terlambat: <?php echo $late_days; ?> Hari</div>
-                                                <div style="color: #7f1d1d; font-size: 10px;">
-                                                    Denda: <?php echo (($fine_calc['fine_method'] ?? $fine_calc['fine_type'] ?? '') === 'percentage_daily') ? ($fine_calc['fine_rate'] ?? 0) . '%/hari' : format_rupiah($fine_calc['fine_rate'] ?? 20000) . '/hari'; ?>
-                                                </div>
-                                                <div style="color: #991b1b; font-weight: 800; margin-top: 1px;">
-                                                    Total: <?php echo format_rupiah($fine_amt); ?>
-                                                </div>
-                                                <div style="margin-top: 2px;">
-                                                    <span style="font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 999px; background: <?php echo ($fine_stat === 'Sudah Dibayar') ? '#dcfce7; color: #166e4a;' : (($fine_stat === 'Dibebaskan Admin') ? '#f3f4f6; color: #374151;' : '#fee2e2; color: #991b1b;'); ?>">
-                                                        Denda: <?php echo htmlspecialchars($fine_stat); ?>
-                                                    </span>
-                                                </div>
+                                            <div style="margin-top: 3px; font-size: 10.5px; color: #b91c1c; font-weight: 700;">
+                                                Telat <?php echo $late_days; ?> Hari
                                             </div>
                                         <?php endif; ?>
                                     </td>
@@ -1297,11 +1280,11 @@ $count_done    = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) AS c FR
                                             Rp <?php echo number_format($r['total_price'], 0, ',', '.'); ?>
                                         </div>
                                         <?php if ($fine_amt > 0): ?>
-                                            <div style="font-size: 10px; color: #dc2626; font-weight: 700; margin-top: 1px;">
+                                            <div style="font-size: 10.5px; color: #dc2626; font-weight: 700; margin-top: 1px;">
                                                 + Denda: <?php echo format_rupiah($fine_amt); ?>
                                             </div>
-                                            <div style="font-size: 10.5px; font-weight: 800; color: var(--forest-950); margin-top: 1px; padding-top: 1px; border-top: 1px dashed var(--border-color);">
-                                                Akhir: <?php echo format_rupiah($r['total_price'] + $fine_amt); ?>
+                                            <div style="font-size: 11px; font-weight: 800; color: var(--forest-950); margin-top: 1px; padding-top: 1px; border-top: 1px dashed var(--border-color);">
+                                                Total: <?php echo format_rupiah($r['total_price'] + $fine_amt); ?>
                                             </div>
                                         <?php endif; ?>
                                         <div style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">
@@ -1369,14 +1352,14 @@ $count_done    = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) AS c FR
                                         <?php 
                                         $st = $r['status'];
                                         $ret_st = $r['return_status'] ?? '';
-                                        if ($ret_st === 'Terlambat' || ($st === 'Disewa' && $r['return_date'] < date('Y-m-d'))) {
-                                            echo '<span class="status-pill-badge" style="background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; font-weight: 800;">Terlambat</span>';
+                                        if ($st === 'Selesai') {
+                                            echo '<span class="status-pill-badge status-pill-done">Selesai</span>';
                                         } elseif ($st === 'Menunggu Konfirmasi') {
                                             echo '<span class="status-pill-badge status-pill-pending">Menunggu</span>';
+                                        } elseif ($st === 'Disewa' && ($ret_st === 'Terlambat' || $r['return_date'] < date('Y-m-d'))) {
+                                            echo '<span class="status-pill-badge" style="background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; font-weight: 800;">Terlambat</span>';
                                         } elseif ($st === 'Disewa') {
                                             echo '<span class="status-pill-badge status-pill-active">Disewa</span>';
-                                        } elseif ($st === 'Selesai') {
-                                            echo '<span class="status-pill-badge status-pill-done">Selesai</span>';
                                         } else {
                                             echo '<span class="status-pill-badge status-pill-cancel">' . htmlspecialchars($st) . '</span>';
                                         }

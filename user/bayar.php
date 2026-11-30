@@ -608,6 +608,16 @@ $wa_msg = urlencode("Halo Admin DANATRAIL, saya ingin konfirmasi pembayaran sewa
                                 </div>
                             <?php endif; ?>
 
+                            <?php if (!$is_basecamp): ?>
+                                <form action="sewa_aksi.php" method="POST" style="margin-bottom: 14px;">
+                                    <input type="hidden" name="ubah_ke_basecamp" value="1">
+                                    <input type="hidden" name="rental_id" value="<?php echo $rental['id']; ?>">
+                                    <button type="submit" style="padding: 10px 18px; background: #059669; color: #fff; border: none; border-radius: 6px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                                        <span>✓ Konfirmasi Bayar di Kasir Basecamp</span>
+                                    </button>
+                                </form>
+                            <?php endif; ?>
+
                             <div style="display: flex; gap: 10px; flex-wrap: wrap;">
                                 <a href="riwayat.php" style="padding: 10px 18px; background: var(--forest-900); color: #fff; text-decoration: none; border-radius: 6px; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
                                     <span>Lihat di Riwayat Sewa</span>

@@ -1767,14 +1767,14 @@ $total_pendapatan = (float)(mysqli_fetch_assoc($q_pendapatan)['total'] ?? 0);
                                                 <?php 
                                                 $st = $row['status'];
                                                 $ret_st = $row['return_status'] ?? '';
-                                                if ($ret_st == 'Terlambat' || ($st == 'Disewa' && $row['return_date'] < date('Y-m-d'))) {
-                                                    echo '<span class="status-pill-late">Terlambat</span>';
+                                                if ($st == 'Selesai') {
+                                                    echo '<span class="status-pill-done">Selesai</span>';
                                                 } elseif ($st == 'Menunggu Konfirmasi') {
                                                     echo '<span class="status-pill-pending">Menunggu Konfirmasi</span>';
+                                                } elseif ($st == 'Disewa' && ($ret_st == 'Terlambat' || $row['return_date'] < date('Y-m-d'))) {
+                                                    echo '<span class="status-pill-late">Terlambat</span>';
                                                 } elseif ($st == 'Disewa') {
                                                     echo '<span class="status-pill-active">Sedang Disewa</span>';
-                                                } elseif ($st == 'Selesai') {
-                                                    echo '<span class="status-pill-done">Selesai</span>';
                                                 } else {
                                                     echo '<span class="status-pill-cancel">' . htmlspecialchars($st) . '</span>';
                                                 }
