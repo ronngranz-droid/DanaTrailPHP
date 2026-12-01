@@ -3,13 +3,13 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Jika pengguna sudah login, arahkan ke dashboard masing-masing
+// Jika pengguna sudah login, arahkan ke dashboard/beranda masing-masing
 if (isset($_SESSION['role'])) {
     if ($_SESSION['role'] === "admin") {
         header("location:admin/dashboard.php");
         exit;
     } else {
-        header("location:user/dashboard.php");
+        header("location:user/about.php");
         exit;
     }
 }

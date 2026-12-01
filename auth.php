@@ -46,7 +46,7 @@ if (isset($_POST['login'])) {
                 header("location:admin/dashboard.php");
                 exit;
             } else if ($data['role'] == "user") {
-                header("location:user/dashboard.php");
+                header("location:user/about.php");
                 exit;
             }
         } else {
