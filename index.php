@@ -1225,7 +1225,6 @@ if ($conn) {
             <ul class="nav-menu">
                 <li><a href="#katalog">Katalog Gear</a></li>
                 <li><a href="#keunggulan">Standar Layanan</a></li>
-                <li><a href="#kategori">Kategori</a></li>
                 <li><a href="#alur-sewa">Alur Sewa</a></li>
                 <li><a href="#basecamp">Lokasi Basecamp</a></li>
             </ul>
@@ -1501,63 +1500,6 @@ if ($conn) {
                     <h3>Konsultasi Gear & Rute</h3>
                     <p>Bingung memilih kapasitas tenda atau beban carrier? Tim basecamp kami siap memberi saran alat yang tepat sesuai karakteristik gunung tujuan.</p>
                 </div>
-            </div>
-        </section>
-
-        <!-- ==========================================================================
-             CATEGORY DIRECTORY
-             ========================================================================== -->
-        <section class="category-directory-section" id="kategori">
-            <div class="section-eyebrow">Eksplorasi Lengkap</div>
-            <h2 class="section-title">Kategori Perlengkapan Ekspedisi</h2>
-            <p class="section-desc">Pilih kategori alat yang Anda butuhkan untuk memudahkan persiapan pendakian.</p>
-
-            <div class="cat-cards-grid">
-                <?php if (!empty($categories_list)): ?>
-                    <?php foreach ($categories_list as $cat): ?>
-                        <a href="index.php?kategori=<?php echo urlencode($cat['name']); ?>#katalog" class="cat-card-item">
-                            <div>
-                                <div class="cat-item-title"><?php echo htmlspecialchars($cat['name']); ?></div>
-                                <div class="cat-item-desc"><?php echo htmlspecialchars($cat['description'] ?? 'Peralatan berkualitas.'); ?></div>
-                            </div>
-                            <div class="cat-item-action">
-                                <span>Buka Kategori</span>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                                </svg>
-                            </div>
-                        </a>
-                    <?php endforeach; ?>
-                <?php else: ?>
-                    <a href="index.php?kategori=Tenda+%26+Shelter#katalog" class="cat-card-item">
-                        <div>
-                            <div class="cat-item-title">Tenda & Shelter</div>
-                            <div class="cat-item-desc">Tenda dome double layer tahan angin & hujan badai.</div>
-                        </div>
-                        <div class="cat-item-action"><span>Buka Kategori &rarr;</span></div>
-                    </a>
-                    <a href="index.php?kategori=Carrier+%26+Tas#katalog" class="cat-card-item">
-                        <div>
-                            <div class="cat-item-title">Carrier & Tas</div>
-                            <div class="cat-item-desc">Carrier ergonomis 45L-75L dengan backsystem nyaman.</div>
-                        </div>
-                        <div class="cat-item-action"><span>Buka Kategori &rarr;</span></div>
-                    </a>
-                    <a href="index.php?kategori=Sleeping+Gear#katalog" class="cat-card-item">
-                        <div>
-                            <div class="cat-item-title">Sleeping Gear</div>
-                            <div class="cat-item-desc">Sleeping bag polar hangat dan matras aluminium foil.</div>
-                        </div>
-                        <div class="cat-item-action"><span>Buka Kategori &rarr;</span></div>
-                    </a>
-                    <a href="index.php?kategori=Cooking+Set#katalog" class="cat-card-item">
-                        <div>
-                            <div class="cat-item-title">Cooking Set</div>
-                            <div class="cat-item-desc">Kompor ultralight, nesting aluminium, dan gas kaleng.</div>
-                        </div>
-                        <div class="cat-item-action"><span>Buka Kategori &rarr;</span></div>
-                    </a>
-                <?php endif; ?>
             </div>
         </section>
 

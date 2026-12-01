@@ -1572,34 +1572,6 @@ $category_slug_map = [
         </section>
 
         <!-- ==========================================================================
-             CATEGORY DIRECTORY
-             ========================================================================== -->
-        <section class="category-directory-section">
-            <div class="section-eyebrow">Eksplorasi Lengkap</div>
-            <h2 class="section-title">Kategori Perlengkapan Ekspedisi</h2>
-            <p class="section-desc">Pilih kategori alat yang Anda butuhkan untuk memudahkan persiapan pendakian.</p>
-
-            <div class="cat-cards-grid">
-                <?php foreach ($categories_list as $cat): 
-                    $c_slug = $category_slug_map[$cat['name']] ?? strtolower(str_replace(' ', '-', $cat['name']));
-                ?>
-                    <a href="dashboard.php?kategori=<?php echo urlencode($cat['name']); ?>" class="cat-card-item">
-                        <div>
-                            <div class="cat-item-title"><?php echo htmlspecialchars($cat['name']); ?></div>
-                            <div class="cat-item-desc"><?php echo htmlspecialchars($cat['description'] ?? 'Peralatan berkualitas.'); ?></div>
-                        </div>
-                        <div class="cat-item-action">
-                            <span>Buka Kategori</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                            </svg>
-                        </div>
-                    </a>
-                <?php endforeach; ?>
-            </div>
-        </section>
-
-        <!-- ==========================================================================
              RENTAL WORKFLOW (4 STEPS)
              ========================================================================== -->
         <section class="workflow-card" id="cara-sewa">

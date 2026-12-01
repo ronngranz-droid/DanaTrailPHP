@@ -2184,56 +2184,6 @@ $visual_categories = [
             </div>
         </section>
 
-        <!-- Pro-Max Category Carousel Section -->
-        <section class="category-carousel-section">
-            <div class="category-carousel-header">
-                <div class="category-section-title">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-                    </svg>
-                    <span>Kategori Perlengkapan</span>
-                </div>
-                <div class="carousel-nav-arrows">
-                    <button type="button" class="carousel-arrow-btn" onclick="scrollCategoryCarousel(-220)" aria-label="Geser Kiri">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-                        </svg>
-                    </button>
-                    <button type="button" class="carousel-arrow-btn" onclick="scrollCategoryCarousel(220)" aria-label="Geser Kanan">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                        </svg>
-                    </button>
-                </div>
-            </div>
-
-            <div class="category-tiles-carousel" id="catCarouselContainer">
-                <a href="dashboard.php<?php echo !empty($tab_filter) ? '?tab='.urlencode($tab_filter) : ''; ?>" class="cat-tile-btn <?php echo empty($cat_filter) ? 'active' : ''; ?>">
-                    <div class="cat-icon-circle">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-                        </svg>
-                    </div>
-                    <span class="cat-tile-label">Semua</span>
-                </a>
-
-                <?php foreach ($visual_categories as $vc): 
-                    $is_active_tile = (strtolower($cat_filter) === strtolower($vc['db_match']) || strtolower($cat_filter) === strtolower($vc['name']));
-                    $cat_url = 'dashboard.php?kategori=' . urlencode($vc['db_match']);
-                    if (!empty($tab_filter)) {
-                        $cat_url .= '&tab=' . urlencode($tab_filter);
-                    }
-                ?>
-                    <a href="<?php echo $cat_url; ?>" class="cat-tile-btn <?php echo $is_active_tile ? 'active' : ''; ?>">
-                        <div class="cat-icon-circle">
-                            <?php echo $vc['icon']; ?>
-                        </div>
-                        <span class="cat-tile-label"><?php echo htmlspecialchars($vc['name']); ?></span>
-                    </a>
-                <?php endforeach; ?>
-            </div>
-        </section>
-
         <!-- Pro-Max Search & Sort Row with Instant Live Search -->
         <div class="search-sort-bar-row" id="searchFilterBar">
             <div class="search-field-box">
