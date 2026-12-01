@@ -243,6 +243,14 @@ if (isset($_SESSION['role'])) {
             pointer-events: none;
         }
 
+        .password-hint {
+            display: block;
+            margin-top: 6px;
+            font-size: 11.5px;
+            color: rgba(244, 239, 230, 0.72);
+            line-height: 1.4;
+        }
+
         /* Buttons */
         .btn-submit {
             width: 100%;
@@ -583,7 +591,7 @@ if (isset($_SESSION['role'])) {
             <div class="form-group">
                 <label for="password">Kata Sandi</label>
                 <div class="password-box">
-                    <input type="password" id="password" name="password" class="input-field" placeholder="Masukkan kata sandi Anda" required>
+                    <input type="password" id="password" name="password" class="input-field" placeholder="Minimal 4 huruf / karakter" minlength="4" oninvalid="if(this.validity.tooShort){this.setCustomValidity('Minimal memasukkan password 4 huruf (4 letter)');}" oninput="this.setCustomValidity('');" required>
                     <button type="button" class="toggle-password" onclick="togglePass('password', this)" title="Lihat/Sembunyikan Kata Sandi" aria-label="Toggle password">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -591,6 +599,7 @@ if (isset($_SESSION['role'])) {
                         </svg>
                     </button>
                 </div>
+                <small class="password-hint">Minimal memasukkan password 4 huruf (4 letter)</small>
             </div>
 
             <button type="submit" name="login" class="btn-submit">

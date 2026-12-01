@@ -9,7 +9,12 @@ include 'config/config.php';
 if (isset($_POST['login'])) {
     $username_email = isset($_POST['username_email']) ? trim($_POST['username_email']) : (isset($_POST['email']) ? trim($_POST['email']) : '');
     $username_email = mysqli_real_escape_string($conn, $username_email);
-    $password       = $_POST['password'];
+    $password       = $_POST['password'] ?? '';
+
+    if (strlen($password) < 4) {
+        header("location:login.php?pesan=" . urlencode("Minimal memasukkan password 4 huruf (4 letter)!"));
+        exit;
+    }
 
     // Cari user berdasarkan email ATAU nama (username)
     $query = mysqli_query($conn, "SELECT * FROM users WHERE email='$username_email' OR name='$username_email'");
@@ -58,8 +63,14 @@ if (isset($_POST['login'])) {
 if (isset($_POST['register'])) {
     $name                = mysqli_real_escape_string($conn, trim($_POST['name']));
     $email               = mysqli_real_escape_string($conn, trim($_POST['email']));
-    $password            = $_POST['password'];
-    $konfirmasi_password = $_POST['konfirmasi_password'];
+    $password            = $_POST['password'] ?? '';
+    $konfirmasi_password = $_POST['konfirmasi_password'] ?? '';
+
+    // Validasi minimal 4 karakter/huruf
+    if (strlen($password) < 4) {
+        header("location:register.php?pesan=" . urlencode("Minimal memasukkan password 4 huruf (4 letter)!"));
+        exit;
+    }
 
     // Validasi apakah password dan konfirmasi cocok
     if ($password !== $konfirmasi_password) {
