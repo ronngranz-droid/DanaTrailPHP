@@ -171,12 +171,13 @@ if (isset($_POST['edit_produk'])) {
     $stock             = isset($_POST['stock']) ? (int)$_POST['stock'] : 0;
     $price_sale        = isset($_POST['price_sale']) ? (float)$_POST['price_sale'] : 0;
     $discount_percent  = isset($_POST['discount_percent']) ? max(0, min(100, (float)$_POST['discount_percent'])) : 0;
-    $stock_sale        = isset($_POST['stock_sale']) ? (int)$_POST['stock_sale'] : 0;
     $description       = isset($_POST['description']) ? mysqli_real_escape_string($conn, trim($_POST['description'])) : '';
 
-    $query_lama = mysqli_query($conn, "SELECT image FROM products WHERE id='$id'");
+    $query_lama = mysqli_query($conn, "SELECT image, stock_sale FROM products WHERE id='$id'");
     $data_lama  = ($query_lama && mysqli_num_rows($query_lama) > 0) ? mysqli_fetch_assoc($query_lama) : null;
     $image_name = $data_lama ? $data_lama['image'] : '';
+    // Pertahankan stock_sale agar penambahan stok dagangan tetap lewat Manajemen Stok (potong kas & catat log)
+    $stock_sale = $data_lama ? (int)$data_lama['stock_sale'] : 0;
 
     if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
         $nama_foto_baru = process_uploaded_product_image($_FILES['image'], $folder_upload);

@@ -2034,6 +2034,7 @@ $current_request_uri = $_SERVER['REQUEST_URI'];
                             <div class="form-field-group">
                                 <label for="edit_stock">Stok Unit Sewa</label>
                                 <input type="number" name="stock" id="edit_stock" min="0">
+                                <small style="color: #64748b; font-size: 11px; margin-top: 3px; display: block;">Koreksi jumlah unit inventaris sewa.</small>
                             </div>
                         </div>
                     </div>
@@ -2046,8 +2047,9 @@ $current_request_uri = $_SERVER['REQUEST_URI'];
                                 <input type="number" name="price_sale" id="edit_price_sale" min="0">
                             </div>
                             <div class="form-field-group">
-                                <label for="edit_stock_sale">Stok Barang Dijual</label>
-                                <input type="number" name="stock_sale" id="edit_stock_sale" min="0">
+                                <label for="edit_stock_sale">Stok Barang Dijual <span style="font-size: 11px; font-weight: 600; color: #64748b;">(Terkunci)</span></label>
+                                <input type="number" name="stock_sale" id="edit_stock_sale" min="0" readonly style="background: #f1f5f9; color: #64748b; cursor: not-allowed;">
+                                <small style="color: #64748b; font-size: 11px; margin-top: 3px; display: block;">Tambah stok toko melalui menu <a href="stok.php" style="color: #059669; font-weight: 700; text-decoration: underline;">Manajemen Stok</a> agar kas &amp; laba tercatat.</small>
                             </div>
                         </div>
                     </div>
