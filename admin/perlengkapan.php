@@ -1068,7 +1068,7 @@ $current_request_uri = $_SERVER['REQUEST_URI'];
             margin-bottom: 4px;
         }
 
-        .form-field-group input,
+        .form-field-group input:not([type="radio"]):not([type="checkbox"]),
         .form-field-group select,
         .form-field-group textarea {
             width: 100%;
@@ -1082,7 +1082,7 @@ $current_request_uri = $_SERVER['REQUEST_URI'];
             transition: border-color var(--transition-fast);
         }
 
-        .form-field-group input:focus,
+        .form-field-group input:not([type="radio"]):not([type="checkbox"]):focus,
         .form-field-group select:focus,
         .form-field-group textarea:focus {
             outline: none;
@@ -1431,13 +1431,15 @@ $current_request_uri = $_SERVER['REQUEST_URI'];
             gap: 8px;
             margin-top: 4px;
         }
-        .type-radio-card {
+        .form-field-group label.type-radio-card {
             border: 1.5px solid var(--border-color);
             border-radius: var(--radius-md);
-            padding: 8px 10px;
+            padding: 9px 12px;
             display: flex;
             align-items: center;
-            gap: 6px;
+            justify-content: flex-start;
+            gap: 8px;
+            margin-bottom: 0;
             cursor: pointer;
             transition: all var(--transition-fast);
             background: #ffffff;
@@ -1445,11 +1447,23 @@ $current_request_uri = $_SERVER['REQUEST_URI'];
             font-weight: 700;
             color: var(--text-body);
         }
-        .type-radio-card:hover {
+        .form-field-group label.type-radio-card input[type="radio"] {
+            width: auto;
+            height: auto;
+            margin: 0;
+            padding: 0;
+            border: none;
+            background: transparent;
+            box-shadow: none;
+            accent-color: #059669;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+        .form-field-group label.type-radio-card:hover {
             border-color: var(--forest-700);
             background: #f7faf8;
         }
-        .type-radio-card.selected {
+        .form-field-group label.type-radio-card.selected {
             border-color: var(--forest-800);
             background: #ecfdf5;
             color: var(--forest-950);
