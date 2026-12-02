@@ -606,9 +606,15 @@ $res_orders = mysqli_query($conn, $query_orders);
                             <div>
                                 <span style="color: var(--text-muted); font-size: 11px; text-transform: uppercase; font-weight: 700; display: block;">Pembayaran:</span>
                                 <div><?php echo htmlspecialchars($ord['payment_method']); ?></div>
-                                <div style="margin-top: 2px; font-weight: 700; font-size: 11.5px; color: <?php echo ($pay_st === 'Lunas') ? '#059669' : '#d97706'; ?>;">
-                                    <?php echo ($pay_st === 'Lunas') ? '✓ Lunas' : htmlspecialchars($pay_st); ?>
-                                </div>
+                                <?php if ($st === 'Dibatalkan' || $pay_st === 'Pembayaran Dibatalkan'): ?>
+                                    <div style="margin-top: 2px; font-weight: 700; font-size: 11.5px; color: #dc2626;">
+                                        Pembayaran Dibatalkan
+                                    </div>
+                                <?php else: ?>
+                                    <div style="margin-top: 2px; font-weight: 700; font-size: 11.5px; color: <?php echo ($pay_st === 'Lunas') ? '#059669' : '#d97706'; ?>;">
+                                        <?php echo ($pay_st === 'Lunas') ? '✓ Lunas' : htmlspecialchars($pay_st); ?>
+                                    </div>
+                                <?php endif; ?>
                                 <?php if ($has_proof): ?>
                                     <div style="margin-top: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                                         <span class="proof-sent-pill" style="padding: 2px 8px; font-size: 11px;">

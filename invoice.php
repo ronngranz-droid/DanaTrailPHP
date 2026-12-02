@@ -663,7 +663,9 @@ if ($is_store_order) {
                 <div class="status-box">
                     <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px;">Status Pembayaran:</div>
                     <div>
-                        <?php if ($order['payment_status'] === 'Lunas'): ?>
+                        <?php if ($order['status'] === 'Dibatalkan' || $order['payment_status'] === 'Pembayaran Dibatalkan'): ?>
+                            <span class="status-badge" style="background:#fee2e2; color:#b91c1c; border:1px solid #fecaca;">Pembayaran Dibatalkan</span>
+                        <?php elseif ($order['payment_status'] === 'Lunas'): ?>
                             <span class="status-badge status-lunas">✓ Pembayaran Lunas</span>
                         <?php elseif ($order['payment_status'] === 'Menunggu Verifikasi'): ?>
                             <span class="status-badge status-verif">Menunggu Verifikasi</span>
@@ -806,7 +808,9 @@ if ($is_store_order) {
                 <div class="status-box">
                     <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px;">Status Pembayaran & Sewa:</div>
                     <div>
-                        <?php if ($payment_status === 'Lunas'): ?>
+                        <?php if ($status_sewa === 'Dibatalkan' || $payment_status === 'Pembayaran Dibatalkan'): ?>
+                            <span class="status-badge" style="background:#fee2e2; color:#b91c1c; border:1px solid #fecaca;">Pembayaran Dibatalkan</span>
+                        <?php elseif ($payment_status === 'Lunas'): ?>
                             <span class="status-badge status-lunas">✓ Pembayaran Lunas</span>
                         <?php elseif ($payment_status === 'Menunggu Verifikasi Admin'): ?>
                             <span class="status-badge status-verif">Menunggu Verifikasi</span>

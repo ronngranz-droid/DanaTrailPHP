@@ -303,7 +303,7 @@ if (isset($_GET['batal']) || isset($_POST['batal_sewa'])) {
     if ($cek && mysqli_num_rows($cek) > 0) {
         $r = mysqli_fetch_assoc($cek);
         if ($r['status'] === 'Menunggu Konfirmasi') {
-            mysqli_query($conn, "UPDATE rentals SET status='Dibatalkan' WHERE id='$rental_id'");
+            mysqli_query($conn, "UPDATE rentals SET status='Dibatalkan', payment_status='Pembayaran Dibatalkan' WHERE id='$rental_id'");
             revert_discount_usage('rental', $rental_id);
             header("location:riwayat.php?sukses=Pesanan sewa berhasil dibatalkan dan kuota voucher Anda dipulihkan.");
             exit;

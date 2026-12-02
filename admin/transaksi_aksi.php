@@ -148,7 +148,7 @@ if (isset($_GET['tolak']) || isset($_POST['tolak_sewa'])) {
             mysqli_query($conn, "UPDATE products SET stock = stock + $quantity WHERE id='$product_id'");
         }
 
-        $update = mysqli_query($conn, "UPDATE rentals SET status='Dibatalkan' WHERE id='$id'");
+        $update = mysqli_query($conn, "UPDATE rentals SET status='Dibatalkan', payment_status='Pembayaran Dibatalkan' WHERE id='$id'");
         revert_discount_usage('rental', $id);
 
         if ($update) {

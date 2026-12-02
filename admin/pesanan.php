@@ -579,7 +579,9 @@ $stats = $q_stats ? mysqli_fetch_assoc($q_stats) : [];
                                         <div style="display: flex; flex-direction: column; gap: 5px; align-items: flex-start;">
                                             <span style="font-size: 11.5px; font-weight: 600; color: var(--text-body);"><?php echo htmlspecialchars($ord['payment_method'] ?? 'Transfer Bank'); ?></span>
                                             
-                                            <?php if ($pay_st === 'Lunas'): ?>
+                                            <?php if ($st === 'Dibatalkan' || $pay_st === 'Pembayaran Dibatalkan'): ?>
+                                                <span class="status-pill status-cancel">Pembayaran Dibatalkan</span>
+                                            <?php elseif ($pay_st === 'Lunas'): ?>
                                                 <span class="status-pill status-done">✓ Lunas</span>
                                             <?php elseif ($pay_st === 'Menunggu Verifikasi Admin'): ?>
                                                 <span class="status-pill status-verif">Menunggu Verifikasi</span>
@@ -604,14 +606,14 @@ $stats = $q_stats ? mysqli_fetch_assoc($q_stats) : [];
                                                         </div>
                                                     </button>
                                                 </div>
-                                            <?php else: ?>
+                                            <?php elseif ($st !== 'Dibatalkan'): ?>
                                                 <span style="font-size: 10.5px; color: var(--text-muted); font-style: italic; margin-top: 2px;">
                                                     (Belum upload bukti)
                                                 </span>
                                             <?php endif; ?>
 
                                             <!-- Quick verify payment button -->
-                                            <?php if ($pay_st !== 'Lunas'): ?>
+                                            <?php if ($pay_st !== 'Lunas' && $st !== 'Dibatalkan'): ?>
                                                 <div style="margin-top: 3px;">
                                                     <a href="pesanan_aksi.php?verifikasi_bayar=1&id=<?php echo $ord['id']; ?>&status_bayar=Lunas" onclick="return confirm('Tandai pembayaran pesanan <?php echo htmlspecialchars($ord['order_code']); ?> sebagai Lunas?');" class="btn-sm-act btn-green" style="font-size: 11px; padding: 4px 8px;">
                                                         ✓ Set Lunas

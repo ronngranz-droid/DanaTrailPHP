@@ -1293,7 +1293,9 @@ $count_done    = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) AS c FR
                                     </td>
                                     <td>
                                         <div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-start;">
-                                            <?php if ($is_basecamp): ?>
+                                            <?php if ($r['status'] === 'Dibatalkan' || $pay_status === 'Pembayaran Dibatalkan'): ?>
+                                                <span class="status-pill-badge status-pill-cancel">Pembayaran Dibatalkan</span>
+                                            <?php elseif ($is_basecamp): ?>
                                                 <?php if ($pay_status === 'Lunas'): ?>
                                                     <span class="status-pill-badge status-pill-done">✓ Lunas (Basecamp)</span>
                                                 <?php else: ?>

@@ -245,7 +245,7 @@ if (isset($_GET['batal'])) {
                     mysqli_query($conn, "UPDATE products SET stock_sale = stock_sale + $qty WHERE id='$pid'");
                 }
             }
-            mysqli_query($conn, "UPDATE orders SET status='Dibatalkan' WHERE id='$order_id'");
+            mysqli_query($conn, "UPDATE orders SET status='Dibatalkan', payment_status='Pembayaran Dibatalkan' WHERE id='$order_id'");
             revert_discount_usage('order', $order_id);
             header("location:pesanan.php?sukses=" . urlencode("Pesanan telah dibatalkan, kuota voucher dipulihkan, dan stok produk telah dikembalikan."));
             exit;

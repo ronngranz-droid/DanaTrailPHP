@@ -1704,7 +1704,9 @@ $total_pendapatan = (float)(mysqli_fetch_assoc($q_pendapatan)['total'] ?? 0);
                                                 ?>
                                                 
                                                 <!-- Status Badge Utama -->
-                                                <?php if ($pay_status === 'Lunas'): ?>
+                                                <?php if ($row['status'] === 'Dibatalkan' || $pay_status === 'Pembayaran Dibatalkan'): ?>
+                                                    <span class="status-pill-cancel" style="font-size: 10.5px;">Pembayaran Dibatalkan</span>
+                                                <?php elseif ($pay_status === 'Lunas'): ?>
                                                     <span class="pay-pill-lunas">✓ Lunas (<?php echo $is_basecamp ? 'Basecamp' : 'Online'; ?>)</span>
                                                 <?php elseif ($pay_status === 'Menunggu Verifikasi Admin'): ?>
                                                     <span class="pay-pill-verify" style="background: #fef3c7; color: #92400e; border: 1.5px solid #f59e0b; font-weight: 800; padding: 2px 7px; border-radius: 9999px;">
@@ -1731,7 +1733,7 @@ $total_pendapatan = (float)(mysqli_fetch_assoc($q_pendapatan)['total'] ?? 0);
                                                 <?php endif; ?>
 
                                                 <!-- Tombol Aksi Verifikasi Pembayaran -->
-                                                <?php if ($pay_status !== 'Lunas'): ?>
+                                                <?php if ($pay_status !== 'Lunas' && $row['status'] !== 'Dibatalkan'): ?>
                                                     <div style="display: flex; gap: 4px; margin-top: 5px; flex-wrap: wrap;">
                                                         <a href="transaksi_aksi.php?verifikasi_bayar=1&id=<?php echo $row['id']; ?>&status_bayar=Lunas" onclick="return confirm('Konfirmasi pembayaran pesanan ini sebagai Lunas?');" class="btn-mini-confirm" style="padding: 3px 8px; font-size: 11px; font-weight: 800; background: #059669; color: #ffffff; border-radius: 5px; text-decoration: none;">
                                                             ✓ Set Lunas
