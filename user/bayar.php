@@ -629,8 +629,29 @@ $wa_msg = urlencode("Halo Admin DANATRAIL, saya ingin konfirmasi pembayaran sewa
                         </div>
                     </div>
 
-                    <!-- Form Upload Bukti Transfer (Khusus Transfer Bank / QRIS) -->
+                    <!-- Section Pembayaran Online (Midtrans Payment Gateway + Fallback Upload Manual) -->
                     <div id="transferUploadSection" style="border-top: 1px solid var(--border-color); padding-top: 16px; margin-top: 8px; <?php echo $is_basecamp ? 'display: none;' : ''; ?>">
+                        <!-- Opsi Otomatis: Midtrans Payment Gateway -->
+                        <div style="background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%); border: 1.5px solid #6ee7b7; border-radius: var(--radius-md); padding: 14px 16px; margin-bottom: 16px;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; flex-wrap: wrap;">
+                                <strong style="font-size: 13.5px; color: var(--forest-950);">Payment Gateway Otomatis (Midtrans)</strong>
+                                <span style="font-size: 10px; font-weight: 800; color: #065f46; background: #d1fae5; padding: 2px 8px; border-radius: 999px;">Verifikasi Instan</span>
+                            </div>
+                            <p style="font-size: 11.5px; color: #065f46; line-height: 1.45; margin-bottom: 12px;">
+                                Bayar praktis lewat Virtual Account (BCA, Mandiri, BRI, BNI), QRIS, atau E-Wallet via Midtrans. Status langsung <strong>Lunas otomatis</strong> tanpa perlu upload struk.
+                            </p>
+                            <button type="button" id="btnMidtransPay" onclick="payRentalWithMidtrans(<?php echo (int)$rental['id']; ?>, this)" class="btn-submit-pay" style="background: linear-gradient(135deg, #059669 0%, #047857 100%);">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                                <span>Bayar Otomatis via Midtrans</span>
+                            </button>
+                        </div>
+
+                        <div style="display: flex; align-items: center; gap: 10px; margin: 14px 0; color: var(--text-muted); font-size: 11px; font-weight: 700; text-transform: uppercase;">
+                            <div style="flex: 1; height: 1px; background: var(--border-color);"></div>
+                            <span>Atau Transfer Manual &amp; Upload Struk</span>
+                            <div style="flex: 1; height: 1px; background: var(--border-color);"></div>
+                        </div>
+
                         <h4 style="font-size: 13.5px; margin-bottom: 6px; color: var(--text-main);">
                             Unggah Foto / Screenshot Bukti Transfer
                         </h4>
@@ -700,6 +721,65 @@ $wa_msg = urlencode("Halo Admin DANATRAIL, saya ingin konfirmasi pembayaran sewa
     </div>
 
     <script>
+        function payRentalWithMidtrans(rentalId, btnEl) {
+            const origHtml = btnEl ? btnEl.innerHTML : '';
+            if (btnEl) {
+                btnEl.disabled = true;
+                btnEl.innerHTML = '<span>Memuat Midtrans Gateway...</span>';
+            }
+
+            const formData = new FormData();
+            formData.append('rental_id', rentalId);
+
+            fetch('../payment/get_snap_token.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (btnEl) {
+                    btnEl.disabled = false;
+                    btnEl.innerHTML = origHtml;
+                }
+                if (data.success && data.token && !data.simulator) {
+                    if (typeof window.snap !== 'undefined' && typeof window.snap.pay === 'function') {
+                        window.snap.pay(data.token, {
+                            onSuccess: function(result) {
+                                const oid = encodeURIComponent(result.order_id || data.order_id || '');
+                                const ptype = encodeURIComponent(result.payment_type || 'snap');
+                                window.location.href = '../payment/finish_payment.php?type=rental&id=' + rentalId + '&order_id=' + oid + '&status=success&payment_type=' + ptype;
+                            },
+                            onPending: function(result) {
+                                const oid = encodeURIComponent(result.order_id || data.order_id || '');
+                                window.location.href = '../payment/finish_payment.php?type=rental&id=' + rentalId + '&order_id=' + oid + '&status=pending';
+                            },
+                            onError: function() {
+                                showToast('Pembayaran Midtrans gagal atau dibatalkan.');
+                            },
+                            onClose: function() {
+                                showToast('Popup pembayaran Midtrans ditutup.');
+                            }
+                        });
+                    } else if (data.redirect_url) {
+                        window.location.href = data.redirect_url;
+                    } else {
+                        alert('Popup Midtrans belum siap. Silakan muat ulang halaman.');
+                    }
+                } else if (data.success && data.redirect_url) {
+                    window.location.href = data.redirect_url;
+                } else {
+                    alert(data.error || 'Gagal memulai pembayaran Midtrans.');
+                }
+            })
+            .catch(() => {
+                if (btnEl) {
+                    btnEl.disabled = false;
+                    btnEl.innerHTML = origHtml;
+                }
+                alert('Terjadi gangguan koneksi ke server Midtrans.');
+            });
+        }
+
         function switchMethod(methodKey, btn) {
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
