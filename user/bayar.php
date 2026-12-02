@@ -486,80 +486,87 @@ $wa_msg = urlencode("Halo Admin DANATRAIL, saya ingin konfirmasi pembayaran sewa
                         Pilih Metode Pembayaran
                     </h3>
 
-                    <!-- Pilihan Tab Metode -->
+                    <!-- Pilihan Tab Metode (Ringkas: Midtrans Online vs Bayar di Basecamp) -->
                     <div class="pay-method-tabs">
-                        <button type="button" class="tab-btn <?php echo (stripos($pay_method, 'BCA') !== false || (!$is_basecamp && stripos($pay_method, 'QRIS') === false && stripos($pay_method, 'Mandiri') === false && stripos($pay_method, 'BRI') === false)) ? 'active' : ''; ?>" onclick="switchMethod('bca', this)">
-                            Bank BCA
-                        </button>
-                        <button type="button" class="tab-btn <?php echo (stripos($pay_method, 'QRIS') !== false) ? 'active' : ''; ?>" onclick="switchMethod('qris', this)">
-                            QRIS Instan
-                        </button>
-                        <button type="button" class="tab-btn <?php echo (stripos($pay_method, 'Mandiri') !== false) ? 'active' : ''; ?>" onclick="switchMethod('mandiri', this)">
-                            Mandiri
-                        </button>
-                        <button type="button" class="tab-btn <?php echo (stripos($pay_method, 'BRI') !== false) ? 'active' : ''; ?>" onclick="switchMethod('bri', this)">
-                            BRI
+                        <button type="button" class="tab-btn <?php echo !$is_basecamp ? 'active' : ''; ?>" onclick="switchMethod('midtrans', this)">
+                            Bayar Online (Midtrans)
                         </button>
                         <button type="button" class="tab-btn <?php echo $is_basecamp ? 'active' : ''; ?>" onclick="switchMethod('basecamp', this)">
                             Bayar di Basecamp
                         </button>
                     </div>
 
-                    <!-- Panel BCA -->
-                    <div id="panel_bca" class="method-panel" style="<?php echo (stripos($pay_method, 'BCA') !== false || (!$is_basecamp && stripos($pay_method, 'QRIS') === false && stripos($pay_method, 'Mandiri') === false && stripos($pay_method, 'BRI') === false)) ? '' : 'display:none;'; ?>">
-                        <div class="bank-info-box">
-                            <span style="font-size: 12px; font-weight: 700; color: #0284c7; text-transform: uppercase;">Bank Central Asia (BCA)</span>
-                            <span class="bank-acc-number">7310-0987-6543</span>
-                            <div style="font-size: 12px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
-                                <span>a/n PT DANATRAIL INDONESIA</span>
-                                <button type="button" onclick="copyText('731009876543', 'No. Rekening BCA')" style="padding: 4px 10px; background: #0284c7; color: #fff; border: none; border-radius: 4px; font-size: 11px; font-weight: 700; cursor: pointer;">
-                                    Salin
-                                </button>
+                    <!-- Panel Midtrans Payment Gateway -->
+                    <div id="panel_midtrans" class="method-panel" style="<?php echo !$is_basecamp ? '' : 'display:none;'; ?>">
+                        <div style="background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%); border: 1.5px solid #6ee7b7; border-radius: var(--radius-md); padding: 20px; margin-bottom: 16px;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;">
+                                <strong style="font-size: 15px; color: var(--forest-950);">Payment Gateway Otomatis (Midtrans)</strong>
+                                <span style="font-size: 10.5px; font-weight: 800; color: #065f46; background: #d1fae5; padding: 3px 10px; border-radius: 999px;">Verifikasi Instan</span>
                             </div>
-                        </div>
-                    </div>
+                            <p style="font-size: 12.5px; color: #065f46; line-height: 1.55; margin-bottom: 14px;">
+                                Semua metode pembayaran online sudah tersedia di dalam <strong>Midtrans</strong> (QRIS, Virtual Account BCA, Mandiri, BRI, BNI, serta GoPay/OVO/DANA). Status sewa otomatis <strong>Lunas</strong> tanpa perlu upload struk manual.
+                            </p>
 
-                    <!-- Panel QRIS -->
-                    <div id="panel_qris" class="method-panel" style="<?php echo (stripos($pay_method, 'QRIS') !== false) ? '' : 'display:none;'; ?>">
-                        <div class="qris-code-box">
-                            <div style="font-size: 12px; font-weight: 800; color: #166534; text-transform: uppercase; margin-bottom: 8px;">
-                                QRIS Standar Pembayaran Nasional
-                            </div>
-                            <div class="qris-img-frame">
-                                <!-- Clean SVG QR Representation for Instan Scan -->
-                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=https%3A%2F%2Fdanatrail.id%2Fpay%3Fcode%3D<?php echo urlencode($rental['rental_code']); ?>%26amount%3D<?php echo (int)$total_payable; ?>" alt="QRIS DANATRAIL" style="width: 100%; height: auto; display: block; margin: 0 auto;">
-                            </div>
-                            <span style="font-size: 12px; color: var(--text-muted); display: block;">
-                                Scan dengan BCA, Mandiri, BRImo, GoPay, OVO, ShopeePay, atau DANA
-                            </span>
+                            <button type="button" id="btnMidtransPay" onclick="payRentalWithMidtrans(<?php echo (int)$rental['id']; ?>, this)" class="btn-submit-pay" style="background: linear-gradient(135deg, #059669 0%, #047857 100%); padding: 13px 20px;">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                                <span>Bayar Sekarang via Midtrans</span>
+                            </button>
                         </div>
-                    </div>
 
-                    <!-- Panel Mandiri -->
-                    <div id="panel_mandiri" class="method-panel" style="<?php echo (stripos($pay_method, 'Mandiri') !== false) ? '' : 'display:none;'; ?>">
-                        <div class="bank-info-box">
-                            <span style="font-size: 12px; font-weight: 700; color: #d97706; text-transform: uppercase;">Bank Mandiri</span>
-                            <span class="bank-acc-number">137-00-1928374-1</span>
-                            <div style="font-size: 12px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
-                                <span>a/n PT DANATRAIL INDONESIA</span>
-                                <button type="button" onclick="copyText('1370019283741', 'No. Rekening Mandiri')" style="padding: 4px 10px; background: #d97706; color: #fff; border: none; border-radius: 4px; font-size: 11px; font-weight: 700; cursor: pointer;">
-                                    Salin
-                                </button>
+                        <?php if ($has_proof): ?>
+                            <!-- Status Bukti Manual Jika Pernah Terunggah -->
+                            <div style="background: #ecfdf5; border: 1.5px solid #a7f3d0; border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <img src="../uploads/payments/<?php echo htmlspecialchars($pay_proof); ?>" alt="Bukti" style="width: 44px; height: 44px; object-fit: cover; border-radius: 6px; border: 1px solid #10b981;">
+                                    <div>
+                                        <strong style="font-size: 12.5px; color: #065f46; display: block;">Bukti Pembayaran Terkirim</strong>
+                                        <span style="font-size: 11px; color: #047857;">Status: Menunggu Verifikasi Admin</span>
+                                    </div>
+                                </div>
+                                <a href="../uploads/payments/<?php echo htmlspecialchars($pay_proof); ?>" target="_blank" style="font-size: 12px; font-weight: 700; color: #047857; text-decoration: underline;">
+                                    Lihat File
+                                </a>
                             </div>
-                        </div>
-                    </div>
+                        <?php endif; ?>
 
-                    <!-- Panel BRI -->
-                    <div id="panel_bri" class="method-panel" style="<?php echo (stripos($pay_method, 'BRI') !== false) ? '' : 'display:none;'; ?>">
-                        <div class="bank-info-box">
-                            <span style="font-size: 12px; font-weight: 700; color: #0284c7; text-transform: uppercase;">Bank Rakyat Indonesia (BRI)</span>
-                            <span class="bank-acc-number">0123-01-098765-50-8</span>
-                            <div style="font-size: 12px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
-                                <span>a/n PT DANATRAIL INDONESIA</span>
-                                <button type="button" onclick="copyText('012301098765508', 'No. Rekening BRI')" style="padding: 4px 10px; background: #0284c7; color: #fff; border: none; border-radius: 4px; font-size: 11px; font-weight: 700; cursor: pointer;">
-                                    Salin
+                        <div style="border-top: 1px solid var(--border-color); padding-top: 16px; margin-top: 14px;">
+                            <h4 style="font-size: 13.5px; margin-bottom: 4px; color: var(--text-main);">
+                                Unggah Foto / Screenshot Bukti Transfer
+                            </h4>
+                            <p style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 12px;">
+                                Setelah melakukan pembayaran atau transfer, kirimkan struk / screenshot bukti bayar agar pesanan segera diverifikasi admin.
+                            </p>
+
+                            <form action="sewa_aksi.php" method="POST" enctype="multipart/form-data">
+                                <input type="hidden" name="upload_bukti_bayar" value="1">
+                                <input type="hidden" name="rental_id" value="<?php echo $rental['id']; ?>">
+                                <input type="hidden" name="redirect_to" value="bayar">
+
+                                <div class="dropzone-upload-box" onclick="document.getElementById('proofFileInput').click()">
+                                    <input type="file" name="payment_proof" id="proofFileInput" accept="image/*,.pdf" required style="display: none;" onchange="previewProof(this)">
+                                    <div id="promptView">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" style="color: var(--forest-700); margin: 0 auto 6px auto;">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                        </svg>
+                                        <div style="font-size: 12.5px; font-weight: 700; color: var(--forest-950);">
+                                            <?php echo $has_proof ? 'Klik untuk mengganti bukti transfer' : 'Pilih Foto Struk / Screenshot Bukti Bayar'; ?>
+                                        </div>
+                                        <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Format JPG, PNG, WEBP, atau PDF (Maksimal 5MB)</div>
+                                    </div>
+                                    <div id="selectedView" style="display: none; align-items: center; justify-content: center; gap: 12px;">
+                                        <img id="selectedThumb" src="" alt="Thumbnail" style="width: 48px; height: 48px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border-color);">
+                                        <div style="text-align: left;">
+                                            <div id="selectedName" style="font-size: 12.5px; font-weight: 700; color: var(--forest-950); max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Struk Pembayaran</div>
+                                            <div style="font-size: 11px; color: #16a34a; font-weight: 600;">✓ Foto siap diunggah</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn-submit-pay">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                    <span><?php echo $has_proof ? 'Kirim Pembaruan Bukti' : 'Kirim Bukti Pembayaran'; ?></span>
                                 </button>
-                            </div>
+                            </form>
                         </div>
                     </div>
 
@@ -627,86 +634,6 @@ $wa_msg = urlencode("Halo Admin DANATRAIL, saya ingin konfirmasi pembayaran sewa
                                 </a>
                             </div>
                         </div>
-                    </div>
-
-                    <!-- Section Pembayaran Online (Midtrans Payment Gateway + Fallback Upload Manual) -->
-                    <div id="transferUploadSection" style="border-top: 1px solid var(--border-color); padding-top: 16px; margin-top: 8px; <?php echo $is_basecamp ? 'display: none;' : ''; ?>">
-                        <!-- Opsi Otomatis: Midtrans Payment Gateway -->
-                        <div style="background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%); border: 1.5px solid #6ee7b7; border-radius: var(--radius-md); padding: 14px 16px; margin-bottom: 16px;">
-                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; flex-wrap: wrap;">
-                                <strong style="font-size: 13.5px; color: var(--forest-950);">Payment Gateway Otomatis (Midtrans)</strong>
-                                <span style="font-size: 10px; font-weight: 800; color: #065f46; background: #d1fae5; padding: 2px 8px; border-radius: 999px;">Verifikasi Instan</span>
-                            </div>
-                            <p style="font-size: 11.5px; color: #065f46; line-height: 1.45; margin-bottom: 12px;">
-                                Bayar praktis lewat Virtual Account (BCA, Mandiri, BRI, BNI), QRIS, atau E-Wallet via Midtrans. Status langsung <strong>Lunas otomatis</strong> tanpa perlu upload struk.
-                            </p>
-                            <button type="button" id="btnMidtransPay" onclick="payRentalWithMidtrans(<?php echo (int)$rental['id']; ?>, this)" class="btn-submit-pay" style="background: linear-gradient(135deg, #059669 0%, #047857 100%);">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
-                                <span>Bayar Otomatis via Midtrans</span>
-                            </button>
-                        </div>
-
-                        <div style="display: flex; align-items: center; gap: 10px; margin: 14px 0; color: var(--text-muted); font-size: 11px; font-weight: 700; text-transform: uppercase;">
-                            <div style="flex: 1; height: 1px; background: var(--border-color);"></div>
-                            <span>Atau Transfer Manual &amp; Upload Struk</span>
-                            <div style="flex: 1; height: 1px; background: var(--border-color);"></div>
-                        </div>
-
-                        <h4 style="font-size: 13.5px; margin-bottom: 6px; color: var(--text-main);">
-                            Unggah Foto / Screenshot Bukti Transfer
-                        </h4>
-                        <p style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 12px;">
-                            Setelah transfer bank / QRIS berhasil, lampirkan struk pembayaran agar pesananmu segera diverifikasi admin.
-                        </p>
-
-                        <?php if ($has_proof): ?>
-                            <!-- Status Bukti Sudah Diunggah -->
-                            <div style="background: #ecfdf5; border: 1.5px solid #a7f3d0; border-radius: 8px; padding: 12px 14px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between;">
-                                <div style="display: flex; align-items: center; gap: 10px;">
-                                    <img src="../uploads/payments/<?php echo htmlspecialchars($pay_proof); ?>" alt="Bukti" style="width: 44px; height: 44px; object-fit: cover; border-radius: 6px; border: 1px solid #10b981;">
-                                    <div>
-                                        <strong style="font-size: 12.5px; color: #065f46; display: block;">Bukti Pembayaran Terkirim</strong>
-                                        <span style="font-size: 11px; color: #047857;">Status: Menunggu Verifikasi Admin</span>
-                                    </div>
-                                </div>
-                                <a href="../uploads/payments/<?php echo htmlspecialchars($pay_proof); ?>" target="_blank" style="font-size: 12px; font-weight: 700; color: #047857; text-decoration: underline;">
-                                    Lihat File
-                                </a>
-                            </div>
-                        <?php endif; ?>
-
-                        <form action="sewa_aksi.php" method="POST" enctype="multipart/form-data">
-                            <input type="hidden" name="upload_bukti_bayar" value="1">
-                            <input type="hidden" name="rental_id" value="<?php echo $rental['id']; ?>">
-                            <input type="hidden" name="redirect_to" value="bayar">
-
-                            <div class="dropzone-upload-box" onclick="document.getElementById('proofFileInput').click()">
-                                <input type="file" name="payment_proof" id="proofFileInput" accept="image/*,.pdf" required style="display: none;" onchange="previewProof(this)">
-                                
-                                <div id="promptView">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" style="color: var(--forest-700); margin: 0 auto 6px auto;">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                    </svg>
-                                    <div style="font-size: 13px; font-weight: 700; color: var(--forest-950);">
-                                        <?php echo $has_proof ? 'Klik jika ingin mengganti bukti transfer' : 'Pilih Foto Struk / Screenshot Bukti Bayar'; ?>
-                                    </div>
-                                    <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Format JPG, PNG, WEBP, atau PDF (Maksimal 5MB)</div>
-                                </div>
-
-                                <div id="selectedView" style="display: none; align-items: center; justify-content: center; gap: 12px;">
-                                    <img id="selectedThumb" src="" alt="Thumbnail" style="width: 48px; height: 48px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border-color);">
-                                    <div style="text-align: left;">
-                                        <div id="selectedName" style="font-size: 12.5px; font-weight: 700; color: var(--forest-950); max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Struk Pembayaran</div>
-                                        <div style="font-size: 11px; color: #16a34a; font-weight: 600;">✓ Foto siap diunggah</div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <button type="submit" class="btn-submit-pay">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                <span><?php echo $has_proof ? 'Kirim Pembaruan Bukti' : 'Kirim Bukti Pembayaran'; ?></span>
-                            </button>
-                        </form>
                     </div>
                 </div>
             </div>
@@ -787,15 +714,6 @@ $wa_msg = urlencode("Halo Admin DANATRAIL, saya ingin konfirmasi pembayaran sewa
             document.querySelectorAll('.method-panel').forEach(p => p.style.display = 'none');
             const target = document.getElementById('panel_' + methodKey);
             if (target) target.style.display = 'block';
-
-            const uploadSection = document.getElementById('transferUploadSection');
-            if (uploadSection) {
-                if (methodKey === 'basecamp') {
-                    uploadSection.style.display = 'none';
-                } else {
-                    uploadSection.style.display = 'block';
-                }
-            }
         }
 
         function previewProof(input) {
